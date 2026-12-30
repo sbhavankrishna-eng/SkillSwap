@@ -59,6 +59,7 @@ function Requests() {
 
       const updateRequests = () => {
         const combined = [...sent, ...received]
+
         const unique = Array.from(
           new Map(combined.map(item => [item.id, item])).values()
         )
@@ -111,6 +112,7 @@ function Requests() {
 
     return () => {
       unsubscribeAuth()
+
       if (unsubscribeSent) unsubscribeSent()
       if (unsubscribeReceived) unsubscribeReceived()
     }
@@ -189,7 +191,7 @@ function Requests() {
       <div className="requests-heading">
         <span className="requests-tag">YOUR ACTIVITY</span>
         <h1>Exchange Requests</h1>
-        <p>Track your connections and manage your skill exchanges.</p>
+        <p>Track your connections and manage your learning journey.</p>
       </div>
 
       {!currentUser && !loading ? (
@@ -271,52 +273,112 @@ function Requests() {
               <h3>No requests found</h3>
               <p>
                 {requests.length === 0
-                  ? 'Explore members and send your first skill exchange request!'
+                  ? 'Explore members and send your first learning request!'
                   : 'There are no requests in this category.'}
               </p>
+
               <a href="#explore" className="explore-request-btn">
                 Explore Members
               </a>
             </div>
           ) : (
             <div className="requests-list">
+
               {filteredRequests.map(request => {
                 const isIncoming = request.toUid === currentUser.uid
+
                 const personName = isIncoming
                   ? request.fromName
                   : request.toName
 
                 const isProcessing = processingId === request.id
 
+                const mode = request.mode || 'Mutual Skill Exchange'
+
+                const isOneWay = mode === 'One-way Teaching'
+
+                const requestedSkill =
+                  request.requestedSkill || request.skill || 'Skill not specified'
+
+                const offeredSkill =
+                  request.offeredSkill || ''
+
                 return (
                   <div className="request-card" key={request.id}>
 
                     <div className="request-card-top">
+
                       <div className="request-avatar">
                         {personName?.charAt(0)?.toUpperCase() || '?'}
                       </div>
 
                       <div className="request-person">
                         <h3>{personName || 'SkillSwap Member'}</h3>
+
                         <span>
-                          {isIncoming ? 'Incoming request' : 'You sent a request'}
+                          {isIncoming
+                            ? 'Incoming request'
+                            : 'You sent a request'}
                         </span>
                       </div>
 
                       <span className={`status-${(request.status || 'Pending').toLowerCase()}`}>
                         {request.status || 'Pending'}
                       </span>
+
                     </div>
 
-                    <div className="request-skill">
-                      <span>SKILL EXCHANGE</span>
-                      <p>{request.skill || 'Skill not specified'}</p>
+                    <div className="request-mode">
+                      <span className="request-mode-label">
+                        LEARNING MODE
+                      </span>
+
+                      <h3>
+                        {isOneWay
+                          ? '📚 One-way Teaching'
+                          : '🔄 Mutual Skill Exchange'}
+                      </h3>
+
+                      <p>
+                        {isOneWay
+                          ? 'One member teaches and the other member learns.'
+                          : 'Both members teach and learn from each other.'}
+                      </p>
+                    </div>
+
+                    <div className="request-skill-details">
+
+                      <div className="request-skill">
+                        <span>
+                          {isIncoming
+                            ? 'THEY WILL TEACH YOU'
+                            : 'YOU WILL LEARN'}
+                        </span>
+
+                        <p>{requestedSkill}</p>
+                      </div>
+
+                      {!isOneWay && (
+                        <div className="request-skill">
+                          <span>
+                            {isIncoming
+                              ? 'YOU WILL TEACH THEM'
+                              : 'THEY WILL LEARN'}
+                          </span>
+
+                          <p>
+                            {offeredSkill || 'Skill details unavailable'}
+                          </p>
+                        </div>
+                      )}
+
                     </div>
 
                     <div className="request-card-bottom">
 
                       {isIncoming && request.status === 'Pending' ? (
                         <div className="request-actions">
+
                           <button
                             className="accept-request"
                             disabled={isProcessing}
@@ -332,6 +394,7 @@ function Requests() {
                           >
                             Reject
                           </button>
+
                         </div>
                       ) : (
                         <span className="request-direction">
@@ -352,6 +415,7 @@ function Requests() {
                   </div>
                 )
               })}
+
             </div>
           )}
         </>

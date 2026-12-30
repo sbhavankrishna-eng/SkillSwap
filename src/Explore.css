@@ -440,3 +440,39 @@
     font-size: 20px;
   }
 }
+
+/* LEARNING MODE OPTIONS */
+
+.learning-options {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.learning-options h4 {
+  color: #c4b5fd;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.learning-options .view-profile {
+  width: 100%;
+  margin-top: 0;
+}
+
+.learning-options .teaching-request {
+  background: rgba(139, 92, 246, 0.12);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.learning-options .teaching-request:hover {
+  background: rgba(139, 92, 246, 0.24);
+  border-color: #8b5cf6;
+}
+
+.learning-options button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -45,7 +45,7 @@ function Explore() {
   const [error, setError] = useState('')
   const [sendingId, setSendingId] = useState(null)
 
-  // Load profiles from Firestore
+  // Load profiles
   useEffect(() => {
     let active = true
 
@@ -74,15 +74,15 @@ function Explore() {
 
         if (!active) return
 
-        if (myProfileSnap.exists()) {
-          setCurrentUser(myProfileSnap.data())
-        } else {
-          setCurrentUser({
-            name: currentUserAuth.displayName || '',
-            teach: '',
-            learn: ''
-          })
-        }
+        const myData = myProfileSnap.exists()
+          ? myProfileSnap.data()
+          : {
+              name: currentUserAuth.displayName || '',
+              teach: '',
+              learn: ''
+            }
+
+        setCurrentUser(myData)
 
         const profilesSnapshot = await getDocs(
           collection(db, 'profiles')
@@ -125,7 +125,7 @@ function Explore() {
     }))
     .sort((a, b) => b.match.score - a.match.score)
 
-  // Search and category filters
+  // Search and filters
   const filteredMembers = matchedMembers.filter(person => {
     const searchText = search.toLowerCase()
 
@@ -142,14 +142,33 @@ function Explore() {
     return matchesSearch && matchesCategory
   })
 
-  // Send exchange request
-  const sendRequest = async (person) => {
+  // Send learning request
+  const sendRequest = async (person, mode) => {
     if (!user) {
-      alert('Please log in to send an exchange request.')
+      alert('Please log in to send a request.')
       return
     }
 
     if (sendingId) return
+
+    const requestedSkills = person.match.matches.length > 0
+      ? person.match.matches
+      : splitSkills(person.teach)
+
+    const offeredSkills = person.match.reverseMatches
+
+    const requestedSkill = requestedSkills.join(', ')
+    const offeredSkill = offeredSkills.join(', ')
+
+    if (!requestedSkill) {
+      alert('This member has not added any teaching skills yet.')
+      return
+    }
+
+    if (mode === 'Mutual Exchange' && !offeredSkill) {
+      alert('There is no matching skill you can offer this member. Try Request Teaching instead.')
+      return
+    }
 
     try {
       setSendingId(person.id)
@@ -170,18 +189,34 @@ function Explore() {
       await addDoc(collection(db, 'requests'), {
         fromUid: user.uid,
         toUid: person.id,
+
         fromName:
           currentUser.name ||
           user.displayName ||
           user.email ||
           'SkillSwap Member',
+
         toName: person.name || 'SkillSwap Member',
-        skill: person.teach || 'Skills exchange',
+
+        mode,
+
+        requestedSkill,
+
+        offeredSkill: mode === 'Mutual Exchange'
+          ? offeredSkill
+          : '',
+
+        skill: requestedSkill,
+
         status: 'Pending',
         createdAt: serverTimestamp()
       })
 
-      alert(`Exchange request sent to ${person.name}!`)
+      alert(
+        mode === 'Mutual Exchange'
+          ? `Mutual exchange request sent to ${person.name}!`
+          : `Teaching request sent to ${person.name}!`
+      )
 
     } catch (err) {
       console.error('Request sending error:', err)
@@ -194,11 +229,15 @@ function Explore() {
   return (
     <section className="explore-page" id="explore">
 
-      {/* HEADER */}
-
       <div className="explore-heading">
-        <span className="explore-eyebrow">THE SKILLSWAP COMMUNITY</span>
-        <h1>Find your next <span>skill partner.</span></h1>
+        <span className="explore-eyebrow">
+          THE SKILLSWAP COMMUNITY
+        </span>
+
+        <h1>
+          Find your next <span>skill partner.</span>
+        </h1>
+
         <p>
           Connect with learners, exchange knowledge and grow together.
         </p>
@@ -209,6 +248,7 @@ function Explore() {
       <div className="explore-toolbar">
         <div className="explore-search">
           <span>⌕</span>
+
           <input
             type="text"
             placeholder="Search by name or skill..."
@@ -387,17 +427,39 @@ function Explore() {
                     )}
                 </div>
 
-                {/* REQUEST BUTTON */}
+                {/* LEARNING MODE BUTTONS */}
 
-                <button
-                  className="view-profile"
-                  onClick={() => sendRequest(person)}
-                  disabled={sendingId !== null}
-                >
-                  {sendingId === person.id
-                    ? 'Sending request...'
-                    : 'Send Exchange Request →'}
-                </button>
+                <div className="learning-options">
+                  <h4>Choose your learning mode</h4>
+
+                  <button
+                    className="view-profile"
+                    onClick={() => sendRequest(person, 'Mutual Exchange')}
+                    disabled={
+                      sendingId !== null ||
+                      person.match.reverseMatches.length === 0 ||
+                      teachingSkills.length === 0
+                    }
+                  >
+                    {sendingId === person.id
+                      ? 'Sending request...'
+                      : '↔ Mutual Skill Exchange'}
+                  </button>
+
+                  <button
+                    className="view-profile teaching-request"
+                    onClick={() => sendRequest(person, 'One-way Teaching')}
+                    disabled={
+                      sendingId !== null ||
+                      teachingSkills.length === 0
+                    }
+                  >
+                    {sendingId === person.id
+                      ? 'Sending request...'
+                      : '🎓 Request Teaching'}
+                  </button>
+
+                </div>
 
               </article>
             )

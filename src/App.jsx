@@ -4,6 +4,8 @@ import Explore from './Explore'
 import Requests from './Requests'
 import Auth from './Auth'
 import Dashboard from './Dashboard'
+import Learning from './Learning'
+import Chat from './Chat'
 
 import './App.css'
 
@@ -24,6 +26,8 @@ function App() {
           <a href="#how-it-works">How it works</a>
           <a href="#explore">Explore</a>
           <a href="#requests">Requests</a>
+          <a href="#learning">Learning</a>
+          <a href="#chat">Chat</a>
           <a href="#auth">Login</a>
         </div>
 
@@ -192,6 +196,12 @@ function App() {
 
       {/* REQUESTS */}
       <Requests />
+
+      {/* LEARNING WORKSPACE */}
+      <Learning />
+
+      {/* CHAT */}
+      <Chat />
 
       {/* FOOTER */}
       <footer className="footer">
